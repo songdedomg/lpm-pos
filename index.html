@@ -9403,9 +9403,9 @@ async function sendStockToLine() {
                     <title>Daily Report - LPM</title>
                     <style>
                         @page { size: A4; margin: 15mm; }
-                        body { font-family: sans-serif; font-size: 10px; margin: 0; color: #000; }
-                        table { width: 100%; border-collapse: collapse; margin-bottom: 10px; }
-                        th, td { border: 1px solid #000; padding: 4px 6px; }
+                        body { font-family: sans-serif; font-size: 13px; margin: 0; color: #000; zoom: 0.65; }
+                        table { width: 100%; border-collapse: collapse; margin-bottom: 15px; }
+                        th, td { border: 1px solid #000; padding: 6px; }
                         th { background-color: #eee; text-align: center; }
                         .header { text-align: center; margin-bottom: 20px; }
                         .summary-box { background-color: #333; color: #fff; padding: 6px; text-align: center; font-weight: bold; }
@@ -9414,7 +9414,7 @@ async function sendStockToLine() {
                 <body>
                     <div class="header">
                         <h2 style="margin:0">รายงานสรุปยอดขายประจำวัน</h2>
-                        <div style="font-size: 13px;">บริษัท แอล.พี.เอ็ม ดีเวลลอปเม้นท์ จำกัด</div>
+                        <div style="font-size: 16px;">บริษัท แอล.พี.เอ็ม ดีเวลลอปเม้นท์ จำกัด</div>
                         <div style="margin-top:8px"><b>วันที่:</b> ${dateLabel} | <b>พนักงานขาย:</b> <span style="color: blue;">${actualSellerName}</span> | <b>รถ:</b> ${targetVanId}</div>
                     </div>
                     <table>
@@ -9438,7 +9438,7 @@ async function sendStockToLine() {
                                     <tr><td>ยอดขาย (เครดิต)</td><td align="right">${financial.CREDIT.toLocaleString(undefined,{minimumFractionDigits:2})}</td></tr>
                                     <tr style="background:#f0f0f0"><td><b>ยอดรวมทั้งหมด</b></td><td align="right"><b>${financial.TOTAL.toLocaleString(undefined,{minimumFractionDigits:2})}</b></td></tr>
                                     <tr><td style="color:red">หักค่าใช้จ่ายสะสม</td><td align="right" style="color:red">-${totalExpense.toLocaleString(undefined,{minimumFractionDigits:2})}</td></tr>
-                                    <tr style="background:#ddd; font-size:11px"><td><b>เงินสดคงเหลือ (นำส่ง)</b></td><td align="right"><b>${(financial.CASH - totalExpense).toLocaleString(undefined,{minimumFractionDigits:2})}</b></td></tr>
+                                    <tr style="background:#ddd; font-size:15px"><td><b>เงินสดคงเหลือ (นำส่ง)</b></td><td align="right"><b>${(financial.CASH - totalExpense).toLocaleString(undefined,{minimumFractionDigits:2})}</b></td></tr>
                                 </tbody>
                             </table>
                             <div style="margin-top: 30px; text-align: center;">
@@ -13766,11 +13766,18 @@ function verifyAdminAccess() {
 
   </script> <script>
     if ('serviceWorker' in navigator) {
-            window.addEventListener('load', () => {
-                navigator.serviceWorker.register('sw.js')
-                    .then(reg => console.log('ระบบแอป PWA ทำงานสมบูรณ์!'))
-                    .catch(err => console.log('PWA Error:', err));
-            });
+        window.addEventListener('load', () => {
+            navigator.serviceWorker.register('sw.js')
+                .then(reg => console.log('ระบบแอป PWA ทำงานสมบูรณ์!'))
+                .catch(err => console.log('PWA Error:', err));
+        });
+
+        // รับ message จาก SW เมื่อมี version ใหม่ → reload อัตโนมัติ
+        navigator.serviceWorker.addEventListener('message', (event) => {
+            if (event.data?.type === 'SW_UPDATED') {
+                window.location.reload();
+            }
+        });
     }
 </script>
 

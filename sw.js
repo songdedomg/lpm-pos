@@ -1,11 +1,11 @@
-const CACHE_NAME = 'lpm-pro-sales-v2';
+const CACHE_NAME = 'lpm-pro-sales-v3';
 const ASSETS_TO_CACHE = [
   './',
   './index.html',
   './manifest.json'
 ];
 
-// 1. ตอนติดตั้งแอป (Install) - บังคับให้โหลดไฟล์หน้าเว็บหลักเก็บไว้ในเครื่องมือถือเลย
+// 1. Install - cache assets
 self.addEventListener('install', (e) => {
   e.waitUntil(
     caches.open(CACHE_NAME).then((cache) => {
@@ -15,7 +15,7 @@ self.addEventListener('install', (e) => {
   self.skipWaiting();
 });
 
-// 2. ตอนล้างขยะ (Activate) - ถ้ามีการอัปเดตโค้ดเวอร์ชันใหม่ ให้ลบแคชตัวเก่าทิ้ง
+// 2. Activate - ลบ cache เก่า แล้วบอกทุก tab ให้ reload รับ version ใหม่
 self.addEventListener('activate', (e) => {
   e.waitUntil(
     caches.keys().then((cacheNames) => {
@@ -26,29 +26,31 @@ self.addEventListener('activate', (e) => {
           }
         })
       );
+    }).then(() => {
+      // แจ้งทุก tab ที่เปิดอยู่ให้ reload
+      return self.clients.matchAll({ type: 'window' }).then((clients) => {
+        clients.forEach((client) => client.postMessage({ type: 'SW_UPDATED' }));
+      });
     })
   );
   self.clients.claim();
 });
 
-// 3. ระบบดึงข้อมูล (Fetch) - "เน็ตมาก่อน ถ้าเน็ตตายให้ดึงจากเครื่อง"
+// 3. Fetch - network first, cache fallback
 self.addEventListener('fetch', (e) => {
-  // 🛑 กฎเหล็ก: ข้ามการแคชข้อมูลจาก Supabase (เพื่อไม่ให้ยอดขายหรือสต็อกเพี้ยน)
   if (e.request.url.includes('supabase.co')) {
-      return;
+    return;
   }
 
   e.respondWith(
     fetch(e.request)
       .then((networkResponse) => {
-        // ✅ ถ้ามีเน็ต: ให้โหลดของใหม่ และแอบก๊อปปี้เก็บลงความจำเครื่อง (Cache) ไว้ใช้ยามฉุกเฉิน
         return caches.open(CACHE_NAME).then((cache) => {
           cache.put(e.request, networkResponse.clone());
           return networkResponse;
         });
       })
       .catch(() => {
-        // ❌ ถ้าเน็ตหลุด (หรือเน็ตช้าจน Timeout): ให้งัดหน้าเว็บจากในเครื่องมาโชว์แทน (หน้าจะไม่ดำ)
         return caches.match(e.request);
       })
   );
